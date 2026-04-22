@@ -697,23 +697,23 @@ Znak  |  Zásobník
 ```
 
 ```cpp
-bool isBalanced(string str) {
-    Stack s(0);  
-    s.height = 0;
-
-    for (char c : str)
-    {
-        if (c == '(' || c == '[' || c == '{') {
-            s.push(c);
+    bool isBalanced(string str) {
+        Stack s(0);  
+        s.height = 0;
+    
+        for (char c : str)
+        {
+            if (c == '(' || c == '[' || c == '{') {
+                s.push(c);
+            }
+            else if (c == ')' || c == ']' || c == '}') {
+                if (s.height == 0) return false;
+                char d = s.pop();
+                if ((c == ')' && d != '(') || (c == ']' && d != '[') || (c == '}' && d != '{')) return false;
+            }
         }
-        else if (c == ')' || c == ']' || c == '}') {
-            if (s.height == 0) return false;
-            char d = s.pop();
-            if ((c == ')' && d != '(') || (c == ']' && d != '[') || (c == '}' && d != '{')) return false;
-        }
+        return s.height == 0;
     }
-    return s.height == 0;
-}
 ```
 
 ---
@@ -767,39 +767,39 @@ nullptr --> tu vlož nový uzol
 ```
 
 ```cpp
-bool insert(int value) {
-    if (root == nullptr) {
-        root = new Node(value);
-        return true;
-    }
-
-    Node* current = root;
-    Node* parent = nullptr;
-
-    while (current != nullptr) {
-        parent = current;
-
-        if (value == current->value) {
-            return false; 
+    bool insert(int value) {
+        if (root == nullptr) {
+            root = new Node(value);
+            return true;
         }
-
-        if (value < current->value) {
-            current = current->left; 
+    
+        Node* current = root;
+        Node* parent = nullptr;
+    
+        while (current != nullptr) {
+            parent = current;
+    
+            if (value == current->value) {
+                return false; 
+            }
+    
+            if (value < current->value) {
+                current = current->left; 
+            }
+            else {
+                current = current->right;
+            }
+        }
+    
+        if (value < parent->value) {
+            parent->left = new Node(value);
         }
         else {
-            current = current->right;
+            parent->right = new Node(value);
         }
+    
+        return true;
     }
-
-    if (value < parent->value) {
-        parent->left = new Node(value);
-    }
-    else {
-        parent->right = new Node(value);
-    }
-
-    return true;
-}
 ```
 
 **Otestuj:**
@@ -842,24 +842,24 @@ Hľadanie 52:
 ```
 
 ```cpp
-bool contains(int value) {
-    Node* current = root;
-
-    while (current != nullptr) {
-        if (value == current->value) {
-            return true;
+    bool contains(int value) {
+        Node* current = root;
+    
+        while (current != nullptr) {
+            if (value == current->value) {
+                return true;
+            }
+    
+            if (value < current->value) {
+                current = current->left;
+            }
+            else {
+                current = current->right;
+            }
         }
-
-        if (value < current->value) {
-            current = current->left;
-        }
-        else {
-            current = current->right;
-        }
+    
+        return false;
     }
-
-    return false;
-}
 ```
 
 ---
@@ -893,21 +893,21 @@ inorder(47)
 ```
 
 ```cpp
-void inorderHelper(Node* node) {
-    if (node == nullptr) {
-        return;
+    void inorderHelper(Node* node) {
+        if (node == nullptr) {
+            return;
+        }
+    
+        inorderHelper(node->left);
+    
+        cout << node->value << " ";
+    
+        inorderHelper(node->right);
     }
-
-    inorderHelper(node->left);
-
-    cout << node->value << " ";
-
-    inorderHelper(node->right);
-}
-
-void inorder() {
-    inorderHelper(root);
-}
+    
+    void inorder() {
+        inorderHelper(root);
+    }
 ```
 
 ---
@@ -960,16 +960,16 @@ Index 6: []
 **Hint:** Kolízia nie je chyba – reťazec na danom indexe môže obsahovať viacero položiek.
 
 ```cpp
-void set(string key, int value) {
-    int index = hash(key);
-    for (auto& pair : dataMap[index]) {
-        if (pair.first == key) {
-            pair.second = value;
-            return;
+    void set(string key, int value) {
+        int index = hash(key);
+        for (auto& pair : dataMap[index]) {
+            if (pair.first == key) {
+                pair.second = value;
+                return;
+            }
         }
+        dataMap[index].push_back({ key, value });
     }
-    dataMap[index].push_back({ key, value });
-}
 ```
 
 ---
@@ -987,15 +987,15 @@ get("cement")  -->  0
 **Hint:** Na jednom indexe môže byť viac položiek – musíš prehľadať celý reťazec a porovnávať kľúče.
 
 ```cpp
-int get(string key) {
-    int index = hash(key);
-    for (auto& pair : dataMap[index]) {
-        if (pair.first == key) {
-            return pair.second;
+    int get(string key) {
+        int index = hash(key);
+        for (auto& pair : dataMap[index]) {
+            if (pair.first == key) {
+                return pair.second;
+            }
         }
+        return 0;
     }
-    return 0;
-}
 ```
 
 **Otestuj:**
@@ -1022,15 +1022,15 @@ ht.keys()  -->  ["tile", "nails", "lumber"]
 **Hint:** Musíš prejsť každý index tabuľky a z každého reťazca zozbierať kľúče.
 
 ```cpp
-vector<string> keys() {
-    vector<string> allKeys;
-    for (int i = 0; i < dataMap.size(); i++) {
-        for (int j = 0; j < dataMap[i].size(); j++) {
-            allKeys.push_back(dataMap[i][j].first);
+    vector<string> keys() {
+        vector<string> allKeys;
+        for (int i = 0; i < dataMap.size(); i++) {
+            for (int j = 0; j < dataMap[i].size(); j++) {
+                allKeys.push_back(dataMap[i][j].first);
+            }
         }
+        return allKeys;
     }
-    return allKeys;
-}
 ```
 
 ---
@@ -1047,18 +1047,18 @@ Dva sklady majú každý svoj zoznam ID produktov. Centrála chce vedieť, či e
 **Hint:** Namiesto porovnávania každého prvku s každým, ulož prvky prvého zoznamu do štruktúry, v ktorej je vyhľadávanie rýchle – potom stačí jeden prechod druhým zoznamom.
 
 ```cpp
-bool itemInCommon(vector<int> a, vector<int> b) {
-    unordered_map<int, bool> myMap;
-
-    for (int x : a) {
-        myMap[x] = true;
-    }
-
-    for (int y : b) {
-        if (myMap[y]) return true;
-    }
-
-    return false;
+    bool itemInCommon(vector<int> a, vector<int> b) {
+        unordered_map<int, bool> myMap;
+    
+        for (int x : a) {
+            myMap[x] = true;
+        }
+    
+        for (int y : b) {
+            if (myMap[y]) return true;
+        }
+    
+        return false;
 
 ```
 
@@ -1266,29 +1266,29 @@ Fronta:   [Senec, Nitra, Topolcany]
 ```
 
 ```cpp
-void bfs(string start) {
-    if (adjList.find(start) == adjList.end()) return;
-
-    queue<string> q;
-    unordered_set<string> visited;
-
-    q.push(start);
-    visited.insert(start);
-
-    while (!q.empty()) {
-        string current = q.front();
-        q.pop();
-
-        cout << current << "  ";
-
-        for (string neighbor : adjList[current]) {
-            if (visited.find(neighbor) == visited.end()) {
-                visited.insert(neighbor);
-                q.push(neighbor);
+    void bfs(string start) {
+        if (adjList.find(start) == adjList.end()) return;
+    
+        queue<string> q;
+        unordered_set<string> visited;
+    
+        q.push(start);
+        visited.insert(start);
+    
+        while (!q.empty()) {
+            string current = q.front();
+            q.pop();
+    
+            cout << current << "  ";
+    
+            for (string neighbor : adjList[current]) {
+                if (visited.find(neighbor) == visited.end()) {
+                    visited.insert(neighbor);
+                    q.push(neighbor);
+                }
             }
         }
     }
-}
 ```
 
 ---
